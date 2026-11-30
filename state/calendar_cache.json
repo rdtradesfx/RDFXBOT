@@ -115,7 +115,7 @@
   {
    "currency": "USD",
    "datetime": "2026-12-04T13:30:00+00:00",
-   "forecast": "92K",
+   "forecast": "94K",
    "impact": "High",
    "previous": "165K",
    "title": "Non-Farm Employment Change"
@@ -131,7 +131,7 @@
   {
    "currency": "USD",
    "datetime": "2026-12-04T15:00:00+00:00",
-   "forecast": "53.1",
+   "forecast": "53.4",
    "impact": "Medium",
    "previous": "51.0",
    "title": "Prelim UoM Consumer Sentiment"
@@ -145,7 +145,7 @@
    "title": "Prelim UoM Inflation Expectations"
   }
  ],
- "fetched_at": "2026-11-30T20:16:40+00:00",
- "last_attempt": "2026-11-30T20:16:40+00:00",
+ "fetched_at": "2026-11-30T21:17:29+00:00",
+ "last_attempt": "2026-11-30T21:17:29+00:00",
  "last_ok": true
 }
