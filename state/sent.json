@@ -11,7 +11,7 @@
   },
   "notices": {},
   "rotation": {
-    "funnel_mentorship": "mentorship-process",
+    "funnel_mentorship": "mentorship-repeatable-process",
     "funnel_vip": "vip-trading-alone",
     "social": "instagram-keep-up"
   },
@@ -35,6 +35,7 @@
     "mentorship_am@2026-11-23T11:00": "2026-11-23T11:39:33+00:00",
     "mentorship_am@2026-11-25T11:00": "2026-11-25T11:21:45+00:00",
     "mentorship_am@2026-11-26T11:00": "2026-11-26T11:02:26+00:00",
+    "mentorship_am@2026-12-01T11:00": "2026-12-01T11:02:57+00:00",
     "newyork_open@2026-11-24T13:00": "2026-11-24T13:19:09+00:00",
     "newyork_open@2026-11-26T13:00": "2026-11-26T13:18:22+00:00",
     "newyork_open@2026-11-27T13:00": "2026-11-27T13:00:11+00:00",
