@@ -53,14 +53,31 @@ def test_funnel_days(cfg):
     assert "mentorship_am" in ids(cfg, uk(2026, 11, 24, 11, 0))  # Tue
     assert "vip_am" not in ids(cfg, uk(2026, 11, 24, 11, 0))
     assert "vip_am" in ids(cfg, uk(2026, 11, 27, 11, 0))  # Fri
-    assert "social_pm" in ids(cfg, uk(2026, 11, 25, 18, 0))  # Wed
-    assert "social_pm" not in ids(cfg, uk(2026, 11, 24, 18, 0))  # not Tue
+    assert "vip_am" not in ids(cfg, uk(2026, 11, 25, 11, 0))  # Wednesday has no funnel any more
+    assert "social_pm" in ids(cfg, uk(2026, 11, 25, 18, 0))  # Wednesday evening
+    assert "social_pm" in ids(cfg, uk(2026, 11, 28, 18, 0))  # Saturday evening
+    assert "social_pm" not in ids(cfg, uk(2026, 11, 24, 18, 0))  # not Tuesday
 
 
-def test_selling_posts_stay_under_20_percent(cfg):
-    """One funnel a day at most, one social a week: 6 selling posts a week against 25 fixed useful ones (plus alerts)."""
+def test_weekend_schedule(cfg):
+    assert "weekend_vip" in ids(cfg, uk(2026, 11, 28, 10, 30))        # Saturday
+    assert "week_ahead" in ids(cfg, uk(2026, 11, 29, 18, 0))          # Sunday
+    assert "weekend_mentorship" in ids(cfg, uk(2026, 11, 29, 19, 0))  # Sunday
+    assert "weekend_vip" not in ids(cfg, uk(2026, 11, 29, 10, 30))
+    # the weekday messages never go out on a weekend
+    for day in (28, 29):
+        seen = set()
+        for hour in range(24):
+            for minute in range(0, 60, 5):
+                seen.update(ids(cfg, uk(2026, 11, day, hour, minute)))
+        assert not seen & {"asia_open", "daily_news", "london_open", "economic_calendar", "newyork_open", "vip_am", "mentorship_am"}
+
+
+def test_selling_posts_stay_under_25_percent(cfg):
+    """At most one funnel a day; 8 selling posts a week (4 weekday funnels, 1 weekend VIP, 1 weekend mentorship, 2 socials)
+    against 26 useful scheduled posts (plus the news alerts)."""
     selling = fixed = 0
-    for day in range(23, 28):  # Mon..Fri
+    for day in range(23, 30):  # Mon..Sun
         seen = set()
         for hour in range(0, 24):
             for minute in range(0, 60, 5):
@@ -69,7 +86,8 @@ def test_selling_posts_stay_under_20_percent(cfg):
         assert sum(k.startswith("funnel") for k in kinds) <= 1
         selling += sum(k.startswith("funnel") or k == "social" for k in kinds)
         fixed += sum(not (k.startswith("funnel") or k == "social") for k in kinds)
-    assert selling / (selling + fixed) < 0.20
+    assert selling == 8 and fixed == 26
+    assert selling / (selling + fixed) < 0.25
 
 
 # ---- GMT / BST ---------------------------------------------------------------------

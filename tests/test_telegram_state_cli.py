@@ -193,7 +193,7 @@ def test_check_catches_common_phone_edit_mistakes(cfg):
     cfg.links["VIP_URL"] = "t.me/RDFX6"
     cfg.messages["sessions"]["london"]["text"] = "<b>Never closed"
     cfg.messages["funnels"]["vip"]["messages"][0]["buttons"] = [{"label": "X", "link": "NOPE_URL"}]
-    cfg.messages["socials"]["messages"].append({"id": "instagram-keep-up", "text": "dupe"})
+    cfg.messages["socials"]["messages"].append({"id": "instagram-daily", "text": "dupe"})
     problems = "\n".join(check_config(cfg))
     for fragment in ("put times in quotes", "unknown kind 'newz'", "unknown day 'funday'", "VIP_URL: must start with https://",
                      "never closed", "NOPE_URL", "duplicate id"):
@@ -235,7 +235,7 @@ def test_cli_dry_run_at_weekend_prints_nothing(cfg, offline, capsys):
 def test_cli_preview_prints_every_message_type(cfg, offline, capsys):
     assert cli.main(["--root", str(cfg.root), "preview"]) == 0
     out = capsys.readouterr().out
-    for fragment in ("ASIAN SESSION OPEN", "LONDON SESSION OPEN", "NEW YORK SESSION OPEN", "OVERLAP", "Apply for mentorship", "VIP", "NEWS ALERT"):
+    for fragment in ("ASIAN SESSION OPEN", "LONDON SESSION OPEN", "NEW YORK SESSION OPEN", "OVERLAP", "APPLY NOW", "VIP", "NEWS ALERT"):
         assert fragment in out
 
 

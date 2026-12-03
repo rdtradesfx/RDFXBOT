@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 import re
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from typing import Callable
@@ -32,6 +32,8 @@ class Headline:
     source: str
     published: datetime  # aware UTC
     auto_section: str | None = None
+    needs_market_word: bool = False
+    why: str = ""
 
 
 def _local(tag) -> str:
@@ -82,7 +84,7 @@ def parse_feed(data: bytes, feed: dict, max_title: int = 160) -> list[Headline]:
         text = clean(title, max_title)
         if not (text and url and when):
             continue
-        headlines.append(Headline(text, url, str(feed.get("name") or "Source"), when, feed.get("auto_section")))
+        headlines.append(Headline(text, url, str(feed.get("name") or "Source"), when, feed.get("auto_section"), bool(feed.get("require_market_keyword", bool(feed.get("auto_section"))))))
     return headlines
 
 
@@ -93,6 +95,13 @@ def _compile(words: list[str], exact: bool) -> list[tuple[str, re.Pattern]]:
 
 def classify(headline: Headline, rules: dict) -> str | None:
     """Pick the best section for a headline, or None if it does not fit any."""
+    # A headline that STARTS with a market's own name ("Gold slips as...", "Sterling rallies...",
+    # "EUR/USD ...") is about that market, even if it also mentions Fed or CPI.
+    for section in SECTION_ORDER:
+        for _word, pattern in _compile((rules.get(section) or {}).get("lead_keywords"), False):
+            match = pattern.search(headline.title[:30])
+            if match and match.start() <= 12:
+                return section
     best = None  # (score, -first_position, -order_index, section)
     for index, section in enumerate(SECTION_ORDER):
         rule = (rules.get(section) or {})
@@ -112,6 +121,31 @@ def classify(headline: Headline, rules: dict) -> str | None:
     if headline.auto_section in SECTION_ORDER:
         return headline.auto_section
     return None
+
+
+MARKET_NAMES = {"gold": "gold", "usd": "the dollar", "eur": "the euro", "gbp": "sterling", "aud": "the Aussie dollar"}
+
+
+def why_for(section: str, title: str, news: dict) -> str:
+    """One short reason this headline matters to the market, or '' if it has no clear driver.
+
+    Drivers (news.drivers in sources.yaml) are checked in order; the first whose words appear in the
+    headline decides the 'why'. A driver can be limited to some markets with `sections`.
+    """
+    names = {**MARKET_NAMES, **(news.get("market_names") or {})}
+    for _name, driver in (news.get("drivers") or {}).items():
+        driver = driver or {}
+        only = driver.get("sections")
+        if only and section not in only:
+            continue
+        if not any(p.search(title) for _w, p in _compile(driver.get("keywords"), False)):
+            continue
+        why = driver.get("why")
+        if isinstance(why, dict):
+            why = why.get(section) or why.get("default")
+        if why:
+            return str(why).replace("{market}", names.get(section, section))
+    return ""
 
 
 class NewsService:
@@ -153,6 +187,9 @@ class NewsService:
         oldest = now.astimezone(timezone.utc) - timedelta(hours=hours)
         newest = now.astimezone(timezone.utc) + timedelta(hours=1)
         exclude = _compile(news.get("exclude_keywords"), False)
+        # Central bank feeds publish lots of admin. Their items only count if they are about rates,
+        # inflation, growth, jobs or policy (news.market_keywords).
+        market_words = _compile(news.get("market_keywords"), False)
         default_limit = int(news.get("max_per_section", 1))
         limits = news.get("limits") or {}
         rules = news.get("sections") or {}
@@ -174,14 +211,22 @@ class NewsService:
                 continue
             if any(p.search(headline.title) for _w, p in exclude):
                 continue
+            if headline.needs_market_word and market_words and not any(p.search(headline.title) for _w, p in market_words):
+                continue
             if norm(headline) in seen:
                 continue
             seen.add(norm(headline))
             fresh_list.append(headline)
 
+        require_driver = bool(news.get("require_driver", False))
+
         def add(section: str, headline: Headline) -> bool:
             if len(result[section]) >= cap(section) or norm(headline) in in_section[section]:
                 return False
+            why = why_for(section, headline.title, news)
+            if require_driver and not why:
+                return False  # no clear reason it matters to this market: better to show nothing
+            headline = replace(headline, why=why)
             result[section].append(headline)
             in_section[section].add(norm(headline))
             used.add(norm(headline))

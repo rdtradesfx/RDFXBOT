@@ -68,15 +68,34 @@ def test_calendar_message_layout(cfg, make_ctx):
     ctx = make_ctx(MONDAY, calendar_fetcher=calendar_fetch(SAMPLE))
     text = build_calendar(ctx).text
     assert text.startswith("<b>📅 RDFX | ECONOMIC CALENDAR</b>\n\nKey events today (UK time):\n\n")
-    assert "🔴 <b>09:00</b> 🇬🇧 <b>CPI y/y</b> · F 3.8% · P 3.6%" in text
-    assert "🔴 <b>13:30</b> 🇺🇸 <b>CPI m/m</b> · F 0.3% · P 0.2%" in text
-    assert "🟠 <b>17:00</b> 🇺🇸 Federal Reserve Speaker · F — · P —" in text
-    assert "<b>Core CPI m/m</b> · F 0.3% · P —" in text
-    assert "\n\n🔴" not in text.split("(UK time):\n\n", 1)[1].rsplit("\n\n", 1)[0]  # events are one tight block
+    # events at the same time share ONE header
+    assert text.count("13:30 UK") == 1
+    assert "<b>⏰ 13:30 UK</b>\n🔴 🇺🇸 <b>CPI m/m</b> · F 0.3% · P 0.2%\n🔴 🇺🇸 <b>Core CPI m/m</b> · F 0.3% · P —\n💡 Inflation data" in text
+    assert "<b>⏰ 09:00 UK</b>\n🔴 🇬🇧 <b>CPI y/y</b> · F 3.8% · P 3.6%\n💡 Inflation data shapes rate expectations and can move GBP pairs." in text
+    assert "🟠 🇺🇸 <b>Federal Reserve Speaker</b>\n" in text and "Speaker</b> · F" not in text
     assert text.endswith("Expect volatility and wider spreads around these releases.")
     assert "Tomorrow thing" not in text and "Consumer Sentiment" not in text
     assert text.index("09:00") < text.index("13:30") < text.index("17:00")  # in time order
     assert validate_html(text) == []
+
+
+def test_why_it_matters_line_matches_the_event_and_the_currency(cfg, make_ctx):
+    items = [
+        ff("Non-Farm Employment Change", "USD", "2026-11-23T08:30:00-05:00", "High", "150K", "140K"),
+        ff("Monetary Policy Report Hearings", "GBP", "2026-11-23T09:15:00-05:00", "Medium"),
+        ff("Some Unlisted Release", "EUR", "2026-11-23T10:00:00-05:00", "Medium"),
+    ]
+    text = build_calendar(make_ctx(MONDAY, calendar_fetcher=calendar_fetch(items))).text
+    assert "💡 Jobs data shows the strength of the economy and can move USD pairs and Gold." in text
+    assert "💡 Central bank comments can shift rate expectations quickly in GBP pairs." in text
+    assert "💡 Expect faster moves in EUR pairs. Wait for confirmation." in text
+
+
+def test_why_line_and_layout_can_be_reworded(cfg, make_ctx):
+    cfg.messages["templates"]["calendar"]["why_line"] = "Why: {why}"
+    cfg.messages["templates"]["calendar"]["group_header"] = "🕐 **{time}**"
+    text = build_calendar(make_ctx(MONDAY, calendar_fetcher=calendar_fetch(SAMPLE))).text
+    assert "<b>🕐 13:30</b>" not in text and "🕐 <b>13:30</b>" in text and "Why: Inflation data" in text
 
 
 def test_no_events_today_says_so_clearly(cfg, make_ctx):
@@ -227,6 +246,7 @@ def test_no_events_means_no_alerts(make_ctx):
 
 def test_alerts_respect_weekends_christmas_and_the_switch(cfg, make_ctx):
     sat = [ff("X", "USD", "2026-11-21T08:30:00-05:00", "High")]
+    cfg.settings["active_days"] = ["mon", "tue", "wed", "thu", "fri"]
     assert alerts_at(make_ctx, uk(2026, 11, 21, 13, 15), sat)[1] == []
     xmas = [ff("X", "USD", "2026-12-25T08:30:00-05:00", "High")]
     assert alerts_at(make_ctx, uk(2026, 12, 25, 13, 15), xmas)[1] == []
@@ -273,3 +293,40 @@ def test_backup_calendar_address_is_used_when_the_main_one_fails(cfg):
     svc = CalendarService(cfg, MONDAY, persist=False, fetch=fetch)
     assert len(svc.events()) == 5 and svc.status == "live"
     assert asked[0] == main and len(asked) == 2
+
+
+# ---------------------------------------------------------------- sunday week-ahead post
+WEEK = [
+    ff("German Prelim CPI m/m", "EUR", "2026-11-30T01:29:00-05:00", "High", "-0.3%", "-0.2%"),
+    ff("ECB President Lagarde Speaks", "EUR", "2026-11-30T09:30:00-05:00", "Medium"),
+    ff("ISM Manufacturing PMI", "USD", "2026-12-01T10:00:00-05:00", "Medium", "55.0", "55.5"),
+    ff("Non-Farm Employment Change", "USD", "2026-12-04T08:30:00-05:00", "High", "150K", "140K"),
+    ff("Old event last week", "USD", "2026-11-26T08:30:00-05:00", "High"),
+]
+
+
+def test_week_ahead_lists_the_red_events_for_monday_to_friday(cfg, make_ctx):
+    from rdfx_bot.kinds.outlook import build_weekly_outlook
+
+    sunday = uk(2026, 11, 29, 18, 0)
+    text = build_weekly_outlook(make_ctx(sunday, calendar_fetcher=calendar_fetch(WEEK))).text
+    assert text.startswith("<b>📆 RDFX | WEEK AHEAD</b>\n<b>Key events to plan for (UK time)</b>")
+    assert "<b>Monday 30 Nov</b>\n🔴 06:29 🇪🇺 <b>German Prelim CPI m/m</b>" in text
+    assert "<b>Friday 4 Dec</b>\n🔴 13:30 🇺🇸 <b>Non-Farm Employment Change</b>" in text
+    assert "Lagarde" not in text and "ISM" not in text and "Old event" not in text  # orange and past events are left out
+    assert text.index("Monday") < text.index("Friday") and validate_html(text) == []
+
+
+def test_week_ahead_can_include_orange_events(cfg, make_ctx):
+    from rdfx_bot.kinds.outlook import build_weekly_outlook
+
+    cfg.messages["templates"]["weekly_outlook"]["impacts"] = ["High", "Medium"]
+    text = build_weekly_outlook(make_ctx(uk(2026, 11, 29, 18, 0), calendar_fetcher=calendar_fetch(WEEK))).text
+    assert "🟠 14:30 🇪🇺 <b>ECB President Lagarde Speaks</b>" in text and "ISM Manufacturing PMI" in text
+
+
+def test_week_ahead_waits_when_next_week_is_not_published_yet(cfg, make_ctx):
+    from rdfx_bot.kinds.outlook import build_weekly_outlook
+
+    with pytest.raises(RetryLater):
+        build_weekly_outlook(make_ctx(uk(2026, 11, 29, 18, 0), calendar_fetcher=calendar_fetch([WEEK[4]])))

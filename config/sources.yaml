@@ -61,7 +61,7 @@ news:
   themes:
     geopolitics:
       sections: [gold, usd]
-      keywords:
+      keywords: &geo
         - "war"
         - "missile"
         - "missiles"
@@ -86,6 +86,53 @@ news:
         - "North Korea"
         - "invasion"
         - "nuclear"
+  # WHY A HEADLINE MATTERS. A headline is only shown if it fits its market AND contains one of these
+  # drivers (require_driver: true). The first driver that matches gives the "why" line under it.
+  # If you would rather see headlines without a clear driver, set require_driver to false.
+  require_driver: true
+  market_names:
+    gold: "gold"
+    usd: "the dollar"
+    eur: "the euro"
+    gbp: "sterling"
+    aud: "the Aussie dollar"
+  drivers:
+    geopolitics:
+      keywords: *geo
+      why:
+        gold: "Geopolitical risk can lift safe-haven demand for gold."
+        usd: "Geopolitical risk can move the dollar as a safe haven."
+        default: "Geopolitical risk can move {market} through risk sentiment."
+    inflation:
+      keywords: ["inflation", "CPI", "PCE", "PPI", "price index", "price pressures"]
+      why: "Inflation data shapes interest-rate expectations, a key driver of {market}."
+    rates:
+      keywords: ["interest rate", "interest rates", "rate decision", "rate cut", "rate cuts", "rate hike", "rate hikes", "rate hold", "holds rates", "cuts rates", "raises rates", "monetary policy", "FOMC", "MPC", "Fed", "ECB", "Bank of England", "BoE", "RBA", "central bank", "Powell", "Lagarde", "Bailey", "Bullock", "Waller", "Williams", "gilts", "Bunds"]
+      why: "Interest-rate expectations are a key driver of {market}."
+    jobs:
+      keywords: ["payrolls", "jobs report", "unemployment", "employment", "jobless", "wage", "wages", "labour market", "labor market"]
+      why: "Jobs data shapes rate expectations and moves {market}."
+    growth:
+      keywords: ["GDP", "recession", "economic growth", "PMI", "retail sales", "consumer spending"]
+      why: "Growth data affects rate expectations and {market}."
+    trade:
+      keywords: ["tariff", "tariffs", "trade war", "trade deal"]
+      why: "Trade policy can move {market}."
+    dollar_yields:
+      keywords: ["dollar", "DXY", "US Dollar Index", "yields", "Treasury", "Treasuries"]
+      why:
+        usd: "US bond yields are a key driver of the dollar."
+        default: "Dollar and bond-yield moves are a key driver of {market}."
+    gold_demand:
+      sections: [gold]
+      keywords: ["safe haven", "safe-haven", "bullion demand", "central bank buying", "ETF outflows", "ETF inflows"]
+      why: "Safe-haven and investment demand drive gold."
+    gold_milestone:
+      sections: [gold]
+      keywords: ["record high", "all-time high", "record low"]
+      why: "Gold is at a major price level."
+  # Words shown in bold inside a headline (what people scan for).
+  bold_keywords: ["Fed", "FOMC", "ECB", "BoE", "Bank of England", "RBA", "gold", "XAU", "XAU/USD", "bullion", "dollar", "euro", "sterling", "pound", "Aussie", "inflation", "CPI", "PCE", "GDP", "payrolls", "jobs", "unemployment", "interest rates", "interest rate", "rates", "rate cut", "rate hike", "tariffs", "tariff", "war", "sanctions", "yields", "Powell", "Lagarde", "Bailey", "Bullock", "Waller", "Williams", "Treasury", "oil"]
   title_max_chars: 160
   events_when_no_headline: true   # a market with no headline shows today's red/orange events instead
   watch_max_events: 0     # 'Watch today' events under each section (0 = off; the calendar already lists them)
@@ -121,19 +168,79 @@ news:
       url: "https://www.fxstreet.com/rss/news"
       domains: ["fxstreet.com"]
     - name: "BBC Business"
+      require_market_keyword: true
       url: "https://feeds.bbci.co.uk/news/business/rss.xml"
       domains: ["bbc.co.uk", "bbc.com"]
     # The three below were added as extra cover and could not be tested from where the bot
     # was built. If one is broken it is simply skipped (the log says which).
     - name: "Guardian Business"
+      require_market_keyword: true
       url: "https://www.theguardian.com/uk/business/rss"
       domains: ["theguardian.com"]
     - name: "CNBC"
+      require_market_keyword: true
       url: "https://www.cnbc.com/id/10000664/device/rss/rss.html"
       domains: ["cnbc.com"]
+    # More sources for the same job. Not tested from where the bot was built: any that fail are skipped
+    # and the log says which.
+    - name: "InvestingLive"
+      url: "https://www.investinglive.com/feed"
+      domains: ["investinglive.com", "forexlive.com"]
+    - name: "Kitco"
+      url: "https://www.kitco.com/rss/KitcoNews.xml"
+      domains: ["kitco.com"]
+      require_market_keyword: true
+    - name: "ABC News Business"
+      url: "https://www.abc.net.au/news/feed/51120/rss.xml"
+      domains: ["abc.net.au"]
+      require_market_keyword: true
     - name: "MarketWatch"
+      require_market_keyword: true
       url: "https://feeds.content.dowjones.io/public/rss/mw_realtimeheadlines"
       domains: ["marketwatch.com"]
+
+  # Used for the central bank feeds (auto_section) and for the general news feeds marked
+  # require_market_keyword: true (BBC, Guardian, CNBC, MarketWatch). An item from those feeds is only
+  # used if its headline contains one of these words. FXStreet is a forex site, so it is not filtered.
+  market_keywords:
+    - "interest rate"
+    - "rate decision"
+    - "rate cut"
+    - "rate hike"
+    - "rate hold"
+    - "holds rates"
+    - "cuts rates"
+    - "raises rates"
+    - "inflation"
+    - "CPI"
+    - "PCE"
+    - "GDP"
+    - "payrolls"
+    - "jobs report"
+    - "unemployment"
+    - "employment"
+    - "wage"
+    - "recession"
+    - "monetary policy"
+    - "FOMC"
+    - "MPC"
+    - "central bank"
+    - "yields"
+    - "Treasury"
+    - "tariff"
+    - "sanctions"
+    - "currency"
+    - "sterling"
+    - "pound"
+    - "dollar"
+    - "euro"
+    - "gold"
+    - "oil"
+    - "Powell"
+    - "Lagarde"
+    - "Bailey"
+    - "Bullock"
+    - "Waller"
 
   # Headlines containing any of these are skipped (routine admin noise).
   exclude_keywords:
@@ -148,6 +255,19 @@ news:
     - "Appointment of"
     - "approval of"
     - "Consumer Credit"
+    - "Memorandum of Understanding"
+    - "Payment system"
+    - "Payments system"
+    - "securitisation"
+    - "Consultation"
+    - "Card payments"
+    - "Decisions taken by"
+    - "Governing Council"
+    - "tax rise"
+    - "pass on"
+    - "to customers"
+    - "Annual report"
+    - "Financial statements"
     # Pairs and currencies you do not trade (AUDUSD, EURUSD, GBPUSD, EURGBP, XAUUSD only).
     - "USD/CHF"
     - "USD/CAD"
@@ -169,6 +289,7 @@ news:
   sections:
     # USD: the US dollar, the Fed and US data.
     usd:
+      lead_keywords: ["US Dollar", "Dollar Index", "DXY", "Greenback"]   # a headline that STARTS with one of these belongs to this market
       keywords:
         - "Federal Reserve"
         - "FOMC"
@@ -190,6 +311,7 @@ news:
       keywords_exact: ["Fed", "DXY", "NFP"]
     # GOLD: gold and the things that move it.
     gold:
+      lead_keywords: ["Gold", "XAU", "XAU/USD", "Bullion"]   # a headline that STARTS with one of these belongs to this market
       keywords:
         - "gold"
         - "bullion"
@@ -201,6 +323,7 @@ news:
       keywords_exact: ["XAUUSD", "XAU/USD"]
     # GBP: the pound and UK data.
     gbp:
+      lead_keywords: ["Sterling", "British Pound", "GBP/USD", "GBP", "Pound"]   # a headline that STARTS with one of these belongs to this market
       keywords:
         - "Bank of England"
         - "sterling"
@@ -220,6 +343,7 @@ news:
       keywords_exact: ["BoE", "GBP"]
     # EUR: the euro and the ECB.
     eur:
+      lead_keywords: ["Euro", "EUR/USD", "EUR"]   # a headline that STARTS with one of these belongs to this market
       keywords:
         - "ECB"
         - "European Central Bank"
@@ -236,6 +360,7 @@ news:
       keywords_exact: ["EUR", "EURUSD"]
     # AUD: the Australian dollar and the RBA.
     aud:
+      lead_keywords: ["Aussie", "Australian Dollar", "AUD/USD", "AUD"]   # a headline that STARTS with one of these belongs to this market
       keywords:
         - "RBA"
         - "Reserve Bank of Australia"

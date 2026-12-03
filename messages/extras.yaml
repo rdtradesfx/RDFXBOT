@@ -20,6 +20,28 @@ news:
     Check your usual sources before you trade and keep an eye on today's economic releases.
 
 calendar:
+  # What each currency moves (used in the "why it matters" line).
+  markets:
+    USD: "USD pairs and Gold"
+    GBP: "GBP pairs"
+    EUR: "EUR pairs"
+    AUD: "AUD pairs"
+  # "Why it matters" lines. If a word in the event title matches, that line is used (first match wins).
+  # {markets} is filled in from the list above. Add your own rules here.
+  why:
+    - match: ["CPI", "PCE", "PPI", "Inflation", "Price Index"]
+      text: "Inflation data shapes rate expectations and can move {markets}."
+    - match: ["Non-Farm", "Employment", "Unemployment", "Claimant", "Jobless", "Payrolls", "JOLTS", "ADP", "Wage", "Earnings"]
+      text: "Jobs data shows the strength of the economy and can move {markets}."
+    - match: ["Speaks", "Testifies", "Hearings", "Speech"]
+      text: "Central bank comments can shift rate expectations quickly in {markets}."
+    - match: ["Rate Decision", "Interest Rate", "Cash Rate", "Bank Rate", "FOMC", "Monetary Policy", "Press Conference", "Statement"]
+      text: "Central bank decisions move rate expectations. Expect volatility in {markets}."
+    - match: ["GDP"]
+      text: "Growth data shows how strong the economy is and can move {markets}."
+    - match: ["PMI", "ISM", "Retail Sales", "Confidence", "Sentiment", "Manufacturing", "Services"]
+      text: "Activity data can shift sentiment and move {markets}."
+  why_fallback: "Expect faster moves in {markets}. Wait for confirmation."
   # Sent INSTEAD of nothing if the calendar feed is down for the whole window (last 15 minutes of it).
   fallback: |
     **📅 RDFX | ECONOMIC CALENDAR**

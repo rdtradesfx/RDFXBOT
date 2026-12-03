@@ -59,7 +59,7 @@ def test_every_funnel_and_social_message_sends_its_own_tag(make_ctx, cfg):
                 params = q(button.url)
                 assert tag in (params.get("utm_campaign") or [""])[0] or ref_code("V", tag) in params.get("text", [""])[0]
             seen[tag] = message.buttons
-    assert {"vip-next-step", "mentorship-process", "instagram-keep-up"} <= set(seen)
+    assert {"vip-sidelines", "mentorship-clear-plan", "instagram-daily"} <= set(seen)
 
 
 class FakeClient:

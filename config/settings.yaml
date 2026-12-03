@@ -9,7 +9,7 @@ timezone: Europe/London
 
 # Days the bot may send. Weekend = no sends. Each message can narrow this further
 # in schedule.yaml, but cannot add days that are missing here.
-active_days: [mon, tue, wed, thu, fri]
+active_days: [mon, tue, wed, thu, fri, sat, sun]
 
 # Dates when NOTHING is ever sent (UK date). Two formats:
 #   "MM-DD"       repeats every year   e.g. "12-26"

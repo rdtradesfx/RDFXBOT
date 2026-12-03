@@ -101,9 +101,9 @@ def test_routine_admin_noise_is_excluded(make_ctx):
 
 
 def test_bank_of_england_items_default_to_the_gbp_section(make_ctx):
-    xml = rss_xml([("Governor speaks at conference", "https://www.bankofengland.co.uk/news/2026/x", RECENT)])
+    xml = rss_xml([("Bailey says inflation risks remain", "https://www.bankofengland.co.uk/news/2026/x", RECENT)])
     text = build(make_ctx, "news", news_fetcher=fetcher({"bankofengland": xml})).text
-    assert "• 🇬🇧 GBP: <b>Governor speaks at conference" in text
+    assert "• 🇬🇧 GBP: <b>Bailey says inflation risks remain" in text
 
 
 def test_headline_text_cannot_inject_markup_or_links(make_ctx):
@@ -176,9 +176,9 @@ def test_the_precicion_typo_is_nowhere_in_the_messages(cfg):
 # --------------------------------------------------------------------------- funnels
 def test_funnel_buttons_use_the_links_file(make_ctx, cfg):
     vip = build(make_ctx, "funnel_vip")
-    assert [b.label for b in vip.buttons] == ["Join RDFX VIP"] and vip.buttons[0].url.startswith("https://t.me/RDFX6?text=")
+    assert [b.label for b in vip.buttons] == ["JOIN VIP"] and vip.buttons[0].url.startswith("https://t.me/RDFX6?text=")
     mentor = build(make_ctx, "funnel_mentorship")
-    assert [b.label for b in mentor.buttons] == ["Apply for mentorship"] and mentor.buttons[0].url.startswith("https://tally.so/r/wdBLED?")
+    assert [b.label for b in mentor.buttons] == ["APPLY NOW"] and mentor.buttons[0].url.startswith("https://tally.so/r/wdBLED?")
     cfg.links["VIP_URL"] = "https://t.me/changed"
     assert build(make_ctx, "funnel_vip").buttons[0].url.startswith("https://t.me/changed?text=")
     cfg.settings["tracking"] = {"enabled": False}  # tracking off = the plain link
@@ -191,7 +191,7 @@ def test_funnel_text_has_no_pasted_link(make_ctx):
             assert "http" not in build(make_ctx, kind, seed=_).text
 
 
-@pytest.mark.parametrize("kind,pool_size", [("funnel_vip", 5), ("funnel_mentorship", 4)])
+@pytest.mark.parametrize("kind,pool_size", [("funnel_vip", 6), ("funnel_mentorship", 9)])
 def test_funnel_rotation_never_repeats_immediately_and_uses_every_message(make_ctx, kind, pool_size):
     ctx = make_ctx(NOW, seed=7)
     seen, previous = [], None
@@ -226,14 +226,14 @@ def test_tiktok_message_and_button_are_left_out_while_the_link_is_empty(make_ctx
     cfg.links["TIKTOK_URL"] = ""
     ctx = make_ctx(NOW, seed=11)
     seen_ids = set()
-    for _ in range(200):
+    for _ in range(400):
         message = KINDS["social"](ctx)
         ctx.state.set_rotation(*message.rotation)
         seen_ids.add(message.rotation[1])
         assert "tiktok" not in message.text.lower()
         assert all("tiktok.com" not in b.url and b.label != "TikTok" for b in message.buttons)
-    assert "tiktok-more-content" not in seen_ids
-    assert seen_ids == {"instagram-keep-up", "instagram-new-content", "all-platforms", "youtube-watch-and-learn"}
+    assert "tiktok-quick-breakdowns" not in seen_ids
+    assert len(seen_ids) == 10 and {"instagram-daily", "youtube-start-here", "all-platforms"} <= seen_ids
 
 
 def test_all_platforms_message_gets_instagram_and_youtube_buttons_only_without_tiktok(make_ctx, cfg):
@@ -243,7 +243,7 @@ def test_all_platforms_message_gets_instagram_and_youtube_buttons_only_without_t
     from rdfx_bot.kinds._pool import eligible_messages
 
     buttons = {e["id"]: [b.label for b in bs] for e, bs in eligible_messages(pool, ctx)}
-    assert buttons["all-platforms"] == ["Instagram", "YouTube"]
+    assert buttons["all-platforms"] == ["INSTAGRAM", "YOUTUBE"]
 
 
 def test_tiktok_link_switches_on_the_tiktok_message_and_button(make_ctx, cfg):
@@ -251,8 +251,8 @@ def test_tiktok_link_switches_on_the_tiktok_message_and_button(make_ctx, cfg):
     from rdfx_bot.kinds._pool import eligible_messages
 
     buttons = {e["id"]: [b.label for b in bs] for e, bs in eligible_messages(cfg.messages["socials"], make_ctx(NOW))}
-    assert buttons["tiktok-more-content"] == ["Follow on TikTok"]
-    assert buttons["all-platforms"] == ["Instagram", "YouTube", "TikTok"]
+    assert buttons["tiktok-quick-breakdowns"] == ["FOLLOW ON TIKTOK"]
+    assert buttons["all-platforms"] == ["INSTAGRAM", "YOUTUBE", "TIKTOK"]
 
 
 def test_invalid_link_is_treated_as_empty_not_an_error(make_ctx, cfg):
@@ -335,3 +335,83 @@ def test_real_fxstreet_headlines_land_under_the_right_markets(make_ctx):
     assert "AUD/USD edges higher" in blocks["🇦🇺"]
     for wrong in ("Singapore Dollar", "Silver price today", "WTI falls", "Japanese Yen", "USD/CHF"):
         assert wrong not in text, wrong  # off-topic markets never appear
+
+
+def test_central_bank_admin_items_are_dropped_but_policy_items_stay(make_ctx):
+    xml = rss_xml(
+        [
+            ("Payments systems Memorandum of Understanding", "https://www.bankofengland.co.uk/news/2026/a", RECENT),
+            ("Regulators publish a guide for small firms", "https://www.bankofengland.co.uk/news/2026/b", RECENT),
+            ("Bank of England holds interest rates as inflation eases", "https://www.bankofengland.co.uk/news/2026/c", RECENT),
+        ]
+    )
+    text = build(make_ctx, "news", news_fetcher=fetcher({"bankofengland": xml})).text
+    assert "Memorandum" not in text and "small firms" not in text
+    assert "holds interest rates" in text
+
+
+def test_boilerplate_and_off_topic_bank_stories_are_dropped_even_with_a_rate_word(make_ctx):
+    ecb = rss_xml([("Decisions taken by the Governing Council of the ECB (in addition to decisions setting interest rates)", "https://www.ecb.europa.eu/press/1", RECENT)])
+    gu = rss_xml([("Banks may pass on £1.5bn tax rise to customers, warns Bank of England chief", "https://www.theguardian.com/business/1", RECENT)])
+    text = build(make_ctx, "news", news_fetcher=fetcher({"ecb.europa": ecb, "theguardian": gu})).text
+    assert "Decisions taken by" not in text and "tax rise" not in text
+    assert text.count("nothing major so far, stay patient") == 5
+
+
+def test_general_news_needs_a_market_word_but_forex_sites_do_not(make_ctx):
+    gu = rss_xml([("Bank of England holds rates as inflation stays sticky", "https://www.theguardian.com/business/2", RECENT),
+                  ("Bank of England opens new visitor centre", "https://www.theguardian.com/business/3", RECENT)])
+    text = build(make_ctx, "news", news_fetcher=fetcher({"theguardian": gu})).text
+    assert "holds rates as inflation" in text and "visitor centre" not in text
+
+
+# ---------------------------------------------------------------- strict mode: driver + why line + bold words
+def strict(cfg):
+    cfg.sources["news"]["require_driver"] = True
+    cfg.messages["templates"]["news"].update({"line": "• **{label}:** {text}", "headline_style": "keywords", "why_line": "💡 {why}"})
+
+
+def test_strict_mode_drops_headlines_with_no_clear_driver(make_ctx, cfg):
+    strict(cfg)
+    xml = rss_xml(
+        [
+            ("Gold Price Forecast: XAU/USD holds above 4,200", "https://www.fxstreet.com/news/1", RECENT),
+            ("Sterling edges higher against the euro", "https://www.fxstreet.com/news/2", RECENT),
+        ]
+    )
+    text = build(make_ctx, "news", news_fetcher=fetcher({"fxstreet": xml})).text
+    assert "holds above" not in text and "edges higher" not in text
+    assert text.count("nothing major so far, stay patient") == 5
+
+
+def test_strict_mode_shows_a_why_line_that_matches_the_driver_and_market(make_ctx, cfg):
+    strict(cfg)
+    xml = rss_xml(
+        [
+            ("Gold slips as US CPI and Fed speakers loom", "https://www.fxstreet.com/news/1", RECENT),
+            ("Sterling rallies after UK inflation surprise", "https://www.fxstreet.com/news/2", RECENT - timedelta(minutes=3)),
+            ("Missile strikes raise fears of wider war in the Middle East", "https://www.fxstreet.com/news/3", RECENT - timedelta(minutes=6)),
+        ]
+    )
+    text = build(make_ctx, "news", news_fetcher=fetcher({"fxstreet": xml})).text
+    assert "💡 Inflation data shapes interest-rate expectations, a key driver of gold." in text
+    assert "💡 Inflation data shapes interest-rate expectations, a key driver of sterling." in text
+    assert "💡 Geopolitical risk can lift safe-haven demand for gold." in text
+    assert "💡 Geopolitical risk can move the dollar as a safe haven." in text
+    assert validate_html(text) == []
+
+
+def test_key_words_are_bold_inside_the_headline(make_ctx, cfg):
+    strict(cfg)
+    xml = rss_xml([("Fed's Williams says inflation is easing, gold steady", "https://www.fxstreet.com/news/1", RECENT)])
+    text = build(make_ctx, "news", news_fetcher=fetcher({"fxstreet": xml})).text
+    assert "<b>Fed</b>'s <b>Williams</b> says <b>inflation</b> is easing, <b>gold</b> steady" in text
+    assert "• <b>🥇 GOLD:</b>" in text
+    assert validate_html(text) == []
+
+
+def test_whole_headline_bold_option(make_ctx, cfg):
+    cfg.messages["templates"]["news"]["headline_style"] = "all"
+    xml = rss_xml([("Gold rises as safe haven demand returns", "https://www.fxstreet.com/news/1", RECENT)])
+    text = build(make_ctx, "news", news_fetcher=fetcher({"fxstreet": xml})).text
+    assert "<b>Gold rises as safe haven demand returns</b>" in text or "<b>Gold rises as safe haven demand returns (FXStreet)</b>" in text

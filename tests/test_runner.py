@@ -102,7 +102,7 @@ def test_news_alert_is_sent_once_across_runs(make_ctx):
 def test_rotation_is_remembered_between_runs(make_ctx, cfg):
     first, second = FakeSender(), FakeSender()
     run(make_ctx, uk(2026, 11, 23, 11, 0), first)  # Mon vip_am
-    run(make_ctx, uk(2026, 11, 25, 11, 0), second)  # Wed vip_am
+    run(make_ctx, uk(2026, 11, 27, 11, 0), second)  # Fri vip_am
     state = State.load(cfg.root / "state" / "sent.json")
     assert state.last_rotation("funnel_vip")
     assert first.messages[0].text != second.messages[0].text
@@ -111,7 +111,7 @@ def test_rotation_is_remembered_between_runs(make_ctx, cfg):
 def test_preview_prints_every_message_type(make_ctx, capsys):
     result = run_preview(make_ctx(uk(2026, 11, 23, 8, 0), dry_run=True), ConsoleSender())
     out = capsys.readouterr().out
-    for fragment in ("LONDON SESSION OPEN", "ASIAN SESSION OPEN", "NEW YORK SESSION OPEN", "OVERLAP", "Apply for mentorship", "VIP", "SAMPLE"):
+    for fragment in ("LONDON SESSION OPEN", "ASIAN SESSION OPEN", "NEW YORK SESSION OPEN", "OVERLAP", "APPLY NOW", "VIP", "SAMPLE"):
         assert fragment in out
     assert "calendar" in result.skipped and "news" in result.skipped  # no network in tests: skipped, not crashed
     assert result.ok

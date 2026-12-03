@@ -32,22 +32,26 @@ messages:
   asia_open:
     kind: asia
     enabled: true
+    days: [mon, tue, wed, thu, fri]
     tz: "Asia/Tokyo"
     times: ["09:00"]
 
   daily_news:
     kind: news
     enabled: true
+    days: [mon, tue, wed, thu, fri]
     times: ["07:00"]
 
   london_open:
     kind: london
     enabled: true
+    days: [mon, tue, wed, thu, fri]
     times: ["08:00"]
 
   economic_calendar:
     kind: calendar
     enabled: true
+    days: [mon, tue, wed, thu, fri]
     times: ["08:30"]
 
   # New York open = 08:00 New York time. That is 13:00 UK almost all year; for about
@@ -56,6 +60,7 @@ messages:
   newyork_open:
     kind: newyork
     enabled: true
+    days: [mon, tue, wed, thu, fri]
     tz: "America/New_York"
     times: ["08:00"]
 
@@ -64,16 +69,17 @@ messages:
   overlap:
     kind: overlap
     enabled: false
+    days: [mon, tue, wed, thu, fri]
     times: ["13:00"]
     offset_minutes: 3
 
-  # --- Selling posts: kept to under 20% of all posts (6 a week against 25 scheduled useful posts plus the news alerts) ---
+  # --- Selling posts: kept under 25% of all posts (8 a week against 26 useful scheduled posts, plus the news alerts) ---
   # One funnel post a day on weekdays, alternating VIP and mentorship. Funnel text rotates through
   # the pools in messages/funnels.yaml.
   vip_am:
     kind: funnel_vip
     enabled: true
-    days: [mon, wed, fri]
+    days: [mon, fri]
     times: ["11:00"]
 
   mentorship_am:
@@ -82,12 +88,34 @@ messages:
     days: [tue, thu]
     times: ["11:00"]
 
-  # --- Social follow reminder (rotates through messages/socials.yaml): once a week ---
+    # --- Weekend: Saturday and Sunday ---
+  # Saturday: one soft VIP post and the social follow reminder.
+  # Sunday: the "week ahead" value post, then one mentorship post an hour later.
+  weekend_vip:
+    kind: funnel_vip
+    enabled: true
+    days: [sat]
+    times: ["10:30"]
+
+  # Social follow reminders: twice a week (Wednesday evening and Saturday afternoon).
   social_pm:
     kind: social
     enabled: true
-    days: [wed]
+    days: [wed, sat]
     times: ["18:00"]
+
+  week_ahead:
+    kind: weekly_outlook
+    enabled: true
+    days: [sun]
+    times: ["18:00"]
+    catch_up_minutes: 120    # the calendar for next week can be published late on Sunday
+
+  weekend_mentorship:
+    kind: funnel_mentorship
+    enabled: true
+    days: [sun]
+    times: ["19:00"]
 
 # News alerts: sent shortly before each High/Medium event from the calendar.
 alerts:
@@ -97,6 +125,6 @@ alerts:
   group_same_time: true     # several events at the same minute = ONE alert message
 
 # Message types you can use in "kind":
-#   asia  london  newyork  overlap  news  calendar
+#   asia  london  newyork  overlap  news  calendar  weekly_outlook
 #   funnel_mentorship  funnel_vip  social
 # (alerts are controlled by the "alerts" block above)

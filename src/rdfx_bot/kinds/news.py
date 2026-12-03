@@ -5,6 +5,8 @@ from __future__ import annotations
 from ..context import Context
 from ..models import Message, RetryLater
 from ..services.rss import SECTION_ORDER
+import re
+
 from ..textutil import esc, esc_attr, render
 from ._extras import extra
 from .econ_calendar import impact_emoji
@@ -57,12 +59,23 @@ DEFAULT_MARKETS = {
     "aud": {"label": "🇦🇺 AUD", "none": "Latest developments affecting the Aussie dollar: nothing major so far, stay patient."},
 }
 DEFAULT_ORDER = ["usd", "gold", "eur", "gbp", "aud"]
-DEFAULT_LINE = "• {label}: **{text}**"
+DEFAULT_LINE = "• **{label}:** {text}"
+DEFAULT_WHY = "💡 {why}"
 DEFAULT_BODY = (
     "**🚨 RDFX | DAILY MARKET NEWS 🚨🗞️**\n\n**WHAT'S MOVING THE MARKETS? 🌎**\n\n"
     "Good morning team.\nHere's your latest market news briefing:\n\n{sections}\n\n"
     "Keep an eye on today's major economic releases and potential volatility."
 )
+
+
+def bold_keywords(ctx: Context, escaped_title: str) -> str:
+    """Wrap the scan-worthy words (Fed, ECB, gold ...) in bold. Works on already-escaped text."""
+    words = (ctx.cfg.sources.get("news") or {}).get("bold_keywords") or []
+    words = sorted({str(w) for w in words if str(w).strip()}, key=len, reverse=True)
+    if not words:
+        return escaped_title
+    pattern = re.compile(r"(?<![\w/])(" + "|".join(re.escape(esc(w)) for w in words) + r")(?![\w/])", re.IGNORECASE)
+    return pattern.sub(lambda m: f"<b>{m.group(1)}</b>", escaped_title)
 
 
 @register("news")
@@ -71,6 +84,8 @@ def build_news(ctx: Context) -> Message | None:
     sections = ctx.news.sections(ctx.now)  # raises RetryLater if no feed could be read
     item_tpl = str(tpl.get("headline_item") or "{title} ({source})")
     line_tpl = str(tpl.get("line") or DEFAULT_LINE)
+    why_tpl = str(tpl.get("why_line") if tpl.get("why_line") is not None else DEFAULT_WHY)
+    style = str(tpl.get("headline_style", "keywords")).lower()
     markets = {k: {**v, **((tpl.get("markets") or {}).get(k) or {})} for k, v in DEFAULT_MARKETS.items()}
     order = [k for k in (tpl.get("order") or DEFAULT_ORDER) if k in markets]
 
@@ -80,8 +95,13 @@ def build_news(ctx: Context) -> Message | None:
         headlines = sections.get(key) or []
         if headlines:
             for h in headlines:
-                text = render(item_tpl, url=esc_attr(h.url), title=esc(h.title), source=esc(h.source))
-                lines.append(render(line_tpl, label=label, text=text))
+                title = esc(h.title)
+                title = f"<b>{title}</b>" if style == "all" else title if style == "none" else bold_keywords(ctx, title)
+                text = render(item_tpl, url=esc_attr(h.url), title=title, source=esc(h.source))
+                entry = render(line_tpl, label=label, text=text)
+                if h.why and why_tpl.strip():
+                    entry += "\n" + render(why_tpl, why=esc(h.why))
+                lines.append(entry)
         else:
             lines.append(render(line_tpl, label=label, text=str(markets[key]["none"])))
     return Message(text=render(str(tpl.get("body") or DEFAULT_BODY), sections="\n\n".join(lines)), kind="news")

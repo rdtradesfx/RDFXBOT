@@ -81,7 +81,12 @@ def cfg(tmp_path):
         shutil.copytree(ROOT / name, tmp_path / name)
     (tmp_path / "state").mkdir()
     shutil.copy(ROOT / "events.json", tmp_path / "events.json")
-    return load_config(tmp_path)
+    config = load_config(tmp_path)
+    # Most older tests use short sample headlines with no "driver" word. The strict driver rule has its own tests.
+    config.sources["news"]["require_driver"] = False
+    news_tpl = config.messages["templates"]["news"]
+    news_tpl.update({"line": "• {label}: **{text}**", "headline_style": "none", "why_line": ""})
+    return config
 
 
 @pytest.fixture
