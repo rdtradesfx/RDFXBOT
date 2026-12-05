@@ -23,7 +23,7 @@
   "notices": {},
   "rotation": {
     "funnel_mentorship": "mentorship-noise",
-    "funnel_vip": "vip-sidelines",
+    "funnel_vip": "vip-daily-breakdowns",
     "social": "all-platforms"
   },
   "sent": {
@@ -81,6 +81,7 @@
     "vip_am@2026-12-02T11:00": "2026-12-02T11:03:08+00:00",
     "vip_am@2026-12-04T11:00": "2026-12-04T11:02:23+00:00",
     "vip_pm@2026-11-23T18:00": "2026-11-23T18:11:22+00:00",
-    "vip_pm@2026-11-24T18:00": "2026-11-24T18:25:42+00:00"
+    "vip_pm@2026-11-24T18:00": "2026-11-24T18:25:42+00:00",
+    "weekend_vip@2026-12-05T10:30": "2026-12-05T10:31:43+00:00"
   }
 }
