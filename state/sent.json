@@ -22,7 +22,7 @@
   },
   "notices": {},
   "rotation": {
-    "funnel_mentorship": "mentorship-noise",
+    "funnel_mentorship": "mentorship-clear-plan",
     "funnel_vip": "vip-daily-breakdowns",
     "social": "instagram-keep-up"
   },
@@ -84,6 +84,7 @@
     "vip_pm@2026-11-23T18:00": "2026-11-23T18:11:22+00:00",
     "vip_pm@2026-11-24T18:00": "2026-11-24T18:25:42+00:00",
     "week_ahead@2026-12-06T18:00": "2026-12-06T18:01:38+00:00",
+    "weekend_mentorship@2026-12-06T19:00": "2026-12-06T19:00:32+00:00",
     "weekend_vip@2026-12-05T10:30": "2026-12-05T10:31:43+00:00"
   }
 }
