@@ -1,151 +1,135 @@
 {
  "events": [
   {
-   "currency": "EUR",
-   "datetime": "2026-11-29T11:15:00+00:00",
+   "currency": "GBP",
+   "datetime": "2026-12-07T09:15:00+00:00",
    "forecast": "",
    "impact": "Medium",
    "previous": "",
-   "title": "Spanish Parliamentary Election"
+   "title": "BOE Gov Bailey Speaks"
   },
   {
    "currency": "EUR",
-   "datetime": "2026-11-30T07:29:00+00:00",
-   "forecast": "-0.3%",
-   "impact": "Medium",
-   "previous": "-0.2%",
-   "title": "German Prelim CPI m/m"
-  },
-  {
-   "currency": "EUR",
-   "datetime": "2026-11-30T14:30:00+00:00",
+   "datetime": "2026-12-07T13:30:00+00:00",
    "forecast": "",
-   "impact": "Medium",
+   "impact": "High",
    "previous": "",
-   "title": "ECB President Lagarde Speaks"
-  },
-  {
-   "currency": "EUR",
-   "datetime": "2026-11-30T16:30:00+00:00",
-   "forecast": "",
-   "impact": "Medium",
-   "previous": "",
-   "title": "ECB President Lagarde Speaks"
+   "title": "ECB President-Designate Hernandez de Cos Speaks"
   },
   {
    "currency": "AUD",
-   "datetime": "2026-12-01T08:15:00+00:00",
-   "forecast": "",
+   "datetime": "2026-12-08T03:30:00+00:00",
+   "forecast": "4.85%",
    "impact": "High",
-   "previous": "",
-   "title": "RBA Gov Bullock Speaks"
-  },
-  {
-   "currency": "EUR",
-   "datetime": "2026-12-01T10:00:00+00:00",
-   "forecast": "2.6%",
-   "impact": "Medium",
-   "previous": "2.5%",
-   "title": "Core CPI Flash Estimate y/y"
-  },
-  {
-   "currency": "EUR",
-   "datetime": "2026-12-01T10:00:00+00:00",
-   "forecast": "3.8%",
-   "impact": "Medium",
-   "previous": "4.0%",
-   "title": "CPI Flash Estimate y/y"
-  },
-  {
-   "currency": "USD",
-   "datetime": "2026-12-01T15:00:00+00:00",
-   "forecast": "55.0",
-   "impact": "Medium",
-   "previous": "55.5",
-   "title": "ISM Manufacturing PMI"
-  },
-  {
-   "currency": "USD",
-   "datetime": "2026-12-01T15:00:00+00:00",
-   "forecast": "7.44M",
-   "impact": "Medium",
-   "previous": "7.52M",
-   "title": "JOLTS Job Openings"
+   "previous": "4.85%",
+   "title": "Cash Rate"
   },
   {
    "currency": "AUD",
-   "datetime": "2026-12-02T00:30:00+00:00",
-   "forecast": "0.5%",
+   "datetime": "2026-12-08T03:30:00+00:00",
+   "forecast": "",
    "impact": "High",
-   "previous": "0.4%",
-   "title": "GDP q/q"
+   "previous": "",
+   "title": "RBA Rate Statement"
+  },
+  {
+   "currency": "AUD",
+   "datetime": "2026-12-08T04:30:00+00:00",
+   "forecast": "",
+   "impact": "High",
+   "previous": "",
+   "title": "RBA Press Conference"
   },
   {
    "currency": "EUR",
-   "datetime": "2026-12-02T08:40:00+00:00",
+   "datetime": "2026-12-09T09:10:00+00:00",
    "forecast": "",
    "impact": "Medium",
    "previous": "",
    "title": "ECB President Lagarde Speaks"
   },
   {
-   "currency": "EUR",
-   "datetime": "2026-12-03T09:00:00+00:00",
+   "currency": "USD",
+   "datetime": "2026-12-09T19:00:00+00:00",
+   "forecast": "4.25%",
+   "impact": "High",
+   "previous": "4.00%",
+   "title": "Federal Funds Rate"
+  },
+  {
+   "currency": "USD",
+   "datetime": "2026-12-09T19:00:00+00:00",
+   "forecast": "",
+   "impact": "High",
+   "previous": "",
+   "title": "FOMC Economic Projections"
+  },
+  {
+   "currency": "USD",
+   "datetime": "2026-12-09T19:00:00+00:00",
+   "forecast": "",
+   "impact": "High",
+   "previous": "",
+   "title": "FOMC Statement"
+  },
+  {
+   "currency": "USD",
+   "datetime": "2026-12-09T19:30:00+00:00",
+   "forecast": "",
+   "impact": "High",
+   "previous": "",
+   "title": "FOMC Press Conference"
+  },
+  {
+   "currency": "USD",
+   "datetime": "2026-12-10T13:30:00+00:00",
+   "forecast": "0.2%",
+   "impact": "High",
+   "previous": "0.3%",
+   "title": "Core CPI m/m"
+  },
+  {
+   "currency": "USD",
+   "datetime": "2026-12-10T13:30:00+00:00",
+   "forecast": "2.9%",
+   "impact": "High",
+   "previous": "2.6%",
+   "title": "Core CPI y/y"
+  },
+  {
+   "currency": "USD",
+   "datetime": "2026-12-10T13:30:00+00:00",
+   "forecast": "-0.1%",
+   "impact": "High",
+   "previous": "0.4%",
+   "title": "CPI m/m"
+  },
+  {
+   "currency": "USD",
+   "datetime": "2026-12-10T13:30:00+00:00",
+   "forecast": "3.7%",
+   "impact": "High",
+   "previous": "3.7%",
+   "title": "CPI y/y"
+  },
+  {
+   "currency": "GBP",
+   "datetime": "2026-12-11T07:00:00+00:00",
+   "forecast": "0.1%",
+   "impact": "High",
+   "previous": "0.2%",
+   "title": "GDP m/m"
+  },
+  {
+   "currency": "USD",
+   "datetime": "2026-12-11T19:00:00+00:00",
    "forecast": "",
    "impact": "Medium",
    "previous": "",
-   "title": "ECB President Lagarde Speaks"
-  },
-  {
-   "currency": "USD",
-   "datetime": "2026-12-03T15:00:00+00:00",
-   "forecast": "54.6",
-   "impact": "Medium",
-   "previous": "54.5",
-   "title": "ISM Services PMI"
-  },
-  {
-   "currency": "USD",
-   "datetime": "2026-12-04T13:30:00+00:00",
-   "forecast": "0.3%",
-   "impact": "High",
-   "previous": "0.4%",
-   "title": "Average Hourly Earnings m/m"
-  },
-  {
-   "currency": "USD",
-   "datetime": "2026-12-04T13:30:00+00:00",
-   "forecast": "92K",
-   "impact": "High",
-   "previous": "165K",
-   "title": "Non-Farm Employment Change"
-  },
-  {
-   "currency": "USD",
-   "datetime": "2026-12-04T13:30:00+00:00",
-   "forecast": "4.1%",
-   "impact": "High",
-   "previous": "4.1%",
-   "title": "Unemployment Rate"
-  },
-  {
-   "currency": "USD",
-   "datetime": "2026-12-04T15:00:00+00:00",
-   "forecast": "53.4",
-   "impact": "Medium",
-   "previous": "51.0",
-   "title": "Prelim UoM Consumer Sentiment"
-  },
-  {
-   "currency": "USD",
-   "datetime": "2026-12-04T15:00:00+00:00",
-   "forecast": "",
-   "impact": "Medium",
-   "previous": "4.3%",
-   "title": "Prelim UoM Inflation Expectations"
+   "title": "FOMC Member Waller Speaks"
   }
  ],
- "fetched_at": "2026-12-06T04:53:54+00:00",
- "last_attempt": "2026-12-06T04:53:54+00:00",
+ "fetched_at": "2026-12-06T05:54:33+00:00",
+ "last_attempt": "2026-12-06T05:54:33+00:00",
  "last_ok": true
 }
