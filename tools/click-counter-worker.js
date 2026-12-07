@@ -4,6 +4,16 @@
 const ALLOWED = ["t.me", "tally.so", "instagram.com", "www.instagram.com", "youtube.com", "www.youtube.com", "youtu.be", "tiktok.com", "www.tiktok.com"];
 const BOT_RE = /bot|crawler|spider|preview|facebookexternalhit|slurp/i;
 const day = (d = new Date()) => d.toISOString().slice(0, 10);
+const MAX_TAGS_PER_DAY = 150; // stops anyone filling your counter with made-up names
+
+// Constant-time comparison so the stats key cannot be guessed by timing.
+function same(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+const PRIVATE = { "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" };
 
 export async function summarise(env) {
   const rows = {};
@@ -42,11 +52,12 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/stats") {
-      if (!env.STATS_KEY || url.searchParams.get("key") !== env.STATS_KEY) return new Response("Not found", { status: 404 });
+      // Only you: a wrong or missing key looks exactly like a page that does not exist.
+      if (!env.STATS_KEY || !same(url.searchParams.get("key") || "", env.STATS_KEY)) return new Response("Not found", { status: 404, headers: PRIVATE });
       const rows = await summarise(env);
       const body = "<table border=1 cellpadding=6><tr><th>Message</th><th>7d</th><th>30d</th><th>Total</th></tr>" +
         rows.map(([t, r]) => `<tr><td>${esc(t)}</td><td>${r.d7}</td><td>${r.d30}</td><td>${r.total}</td></tr>`).join("") + "</table>";
-      return new Response(body, { headers: { "content-type": "text/html" } });
+      return new Response(body, { headers: { "content-type": "text/html", ...PRIVATE } });
     }
     if (url.pathname !== "/go") return new Response("Not found", { status: 404 });
     let dest;
@@ -56,10 +67,15 @@ export default {
     if (request.method === "GET" && !BOT_RE.test(ua)) {
       const tag = (url.searchParams.get("t") || "unknown").replace(/[^\w.-]/g, "").slice(0, 60) || "unknown";
       const key = `d:${day()}:${tag}`;
-      const n = parseInt(await env.CLICKS.get(key), 10) || 0;
+      const existing = await env.CLICKS.get(key);
+      if (existing === null) {
+        const today = await env.CLICKS.list({ prefix: `d:${day()}:`, limit: MAX_TAGS_PER_DAY + 1 });
+        if (today.keys.length > MAX_TAGS_PER_DAY) return Response.redirect(dest.toString(), 302); // too many new names today: still redirect, do not count
+      }
+      const n = parseInt(existing, 10) || 0;
       await env.CLICKS.put(key, String(n + 1), { expirationTtl: 400 * 86400 });
     }
-    return Response.redirect(dest.toString(), 302);
+    return new Response(null, { status: 302, headers: { location: dest.toString(), "cache-control": "no-store", "referrer-policy": "no-referrer" } });
   },
   async scheduled(event, env) { await digest(env); },
 };
