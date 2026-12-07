@@ -68,13 +68,11 @@ def test_empty_sections_are_left_out(make_ctx):
     xml = rss_xml([("Sterling rallies after UK inflation surprise", "https://www.fxstreet.com/news/gbp-1", RECENT)])
     text = build(make_ctx, "news", news_fetcher=fetcher({"fxstreet": xml})).text
     assert "Sterling rallies after UK inflation surprise" in text
-    assert text.count("nothing major so far, stay patient") == 4
+    assert "nothing major" not in text and "🇺🇸" not in text and "🇦🇺" not in text  # markets with no headline are left out
 
 
-def test_feeds_work_but_no_news_at_all_still_sends_one_short_message(make_ctx):
-    text = build(make_ctx, "news", news_fetcher=fetcher({"fxstreet": rss_xml([])})).text
-    assert text.count("nothing major so far, stay patient") == 5
-    assert validate_html(text) == []
+def test_feeds_work_but_no_news_at_all_sends_nothing(make_ctx):
+    assert build(make_ctx, "news", news_fetcher=fetcher({"fxstreet": rss_xml([])})) is None
 
 
 def test_all_feeds_down_means_retry_not_a_broken_message(make_ctx):
@@ -96,8 +94,7 @@ def test_headlines_older_than_24_hours_are_ignored(make_ctx, cfg):
 
 def test_routine_admin_noise_is_excluded(make_ctx):
     xml = rss_xml([("Minutes of the Market Participants Group: sterling", "https://www.bankofengland.co.uk/m/1", RECENT)])
-    text = build(make_ctx, "news", news_fetcher=fetcher({"bankofengland": xml})).text
-    assert "Minutes of the" not in text
+    assert build(make_ctx, "news", news_fetcher=fetcher({"bankofengland": xml})) is None
 
 
 def test_bank_of_england_items_default_to_the_gbp_section(make_ctx):
@@ -353,9 +350,7 @@ def test_central_bank_admin_items_are_dropped_but_policy_items_stay(make_ctx):
 def test_boilerplate_and_off_topic_bank_stories_are_dropped_even_with_a_rate_word(make_ctx):
     ecb = rss_xml([("Decisions taken by the Governing Council of the ECB (in addition to decisions setting interest rates)", "https://www.ecb.europa.eu/press/1", RECENT)])
     gu = rss_xml([("Banks may pass on £1.5bn tax rise to customers, warns Bank of England chief", "https://www.theguardian.com/business/1", RECENT)])
-    text = build(make_ctx, "news", news_fetcher=fetcher({"ecb.europa": ecb, "theguardian": gu})).text
-    assert "Decisions taken by" not in text and "tax rise" not in text
-    assert text.count("nothing major so far, stay patient") == 5
+    assert build(make_ctx, "news", news_fetcher=fetcher({"ecb.europa": ecb, "theguardian": gu})) is None
 
 
 def test_general_news_needs_a_market_word_but_forex_sites_do_not(make_ctx):
@@ -379,9 +374,7 @@ def test_strict_mode_drops_headlines_with_no_clear_driver(make_ctx, cfg):
             ("Sterling edges higher against the euro", "https://www.fxstreet.com/news/2", RECENT),
         ]
     )
-    text = build(make_ctx, "news", news_fetcher=fetcher({"fxstreet": xml})).text
-    assert "holds above" not in text and "edges higher" not in text
-    assert text.count("nothing major so far, stay patient") == 5
+    assert build(make_ctx, "news", news_fetcher=fetcher({"fxstreet": xml})) is None  # weak headlines: send nothing
 
 
 def test_strict_mode_shows_a_why_line_that_matches_the_driver_and_market(make_ctx, cfg):
@@ -406,7 +399,7 @@ def test_key_words_are_bold_inside_the_headline(make_ctx, cfg):
     xml = rss_xml([("Fed's Williams says inflation is easing, gold steady", "https://www.fxstreet.com/news/1", RECENT)])
     text = build(make_ctx, "news", news_fetcher=fetcher({"fxstreet": xml})).text
     assert "<b>Fed</b>'s <b>Williams</b> says <b>inflation</b> is easing, <b>gold</b> steady" in text
-    assert "• <b>🥇 GOLD:</b>" in text
+    assert "• <b>🇺🇸 USD:</b>" in text  # the dollar is the only market with a headline here, so it is the only one shown
     assert validate_html(text) == []
 
 

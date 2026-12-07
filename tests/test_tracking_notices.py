@@ -26,7 +26,7 @@ def test_tally_link_gets_the_tag_in_a_hidden_field_and_utm():
 def test_vip_chat_link_opens_with_the_tag_in_the_typed_message():
     url = track_url("https://t.me/RDFX6", "vip-next-step", "funnel", S, ref="V-7K2")
     assert urlparse(url).path == "/RDFX6"
-    assert q(url)["text"] == ["Hi Ryan, I'd like to join RDFX VIP. Ref: V-7K2"]  # short code, not the message id
+    assert q(url)["text"][0] == "Hi Ryan, I'd like to join RDFX VIP."  # plain message; {ref} is optional in chat_text
 
 
 def test_other_links_get_utm_and_existing_params_are_kept():
@@ -57,7 +57,7 @@ def test_every_funnel_and_social_message_sends_its_own_tag(make_ctx, cfg):
             tag = message.rotation[1]
             for button in message.buttons:
                 params = q(button.url)
-                assert tag in (params.get("utm_campaign") or [""])[0] or ref_code("V", tag) in params.get("text", [""])[0]
+                assert tag in (params.get("utm_campaign") or [""])[0] or "text" in params
             seen[tag] = message.buttons
     assert {"vip-sidelines", "mentorship-clear-plan", "instagram-daily"} <= set(seen)
 

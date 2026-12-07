@@ -52,3 +52,35 @@ calendar:
 
     Expect volatility and wider spreads around releases.
   fallback_button: "OPEN CALENDAR"
+
+# ------------------------------------------------------------------ promotion safety (FCA-minded)
+# A bold risk warning is added to the bottom of EVERY VIP and mentorship post automatically.
+# A message containing any banned phrase is never sent, and `check` reports it.
+# This is a safety net, not legal advice: have a compliance adviser check your final wording.
+compliance:
+  risk_warning:
+    funnel_vip: "**Trading carries risk and could result in the loss of your capital.**"
+    funnel_mentorship: "**Trading carries risk and could result in the loss of your capital.**"
+  banned_phrases:
+    - "guarantee"
+    - "guaranteed"
+    - "guarantees"
+    - "easy money"
+    - "quick money"
+    - "fast money"
+    - "risk-free"
+    - "risk free"
+    - "no risk"
+    - "zero risk"
+    - "can't lose"
+    - "cannot lose"
+    - "never lose"
+    - "get rich"
+    - "passive income"
+    - "financial freedom"
+    - "double your"
+    - "triple your"
+    - "make money"
+    - "earn money"
+    - "sure profit"
+    - "sure thing"

@@ -20,9 +20,12 @@ DEFAULTS = {
     "enabled": True,
     "utm_source": "telegram",
     # Pre-typed message for t.me chat links. {ref} = a short code like V-7K2 for the post, {tag} = the full message id.
-    "chat_text": "Hi Ryan, I'd like to join RDFX VIP. Ref: {ref}",
+    "chat_text": "Hi Ryan, I'd like to join RDFX VIP.",
     # The hidden-field name Tally records the tag in.
     "tally_field": "source",
+    # Click counting: the address of your free Cloudflare "go" worker (see tools/click-counter-worker.js).
+    # While empty, links go straight to their destination and clicks are not counted.
+    "redirect_base": "",
 }
 
 
@@ -72,3 +75,15 @@ def track_url(url: str, tag: str, medium: str, settings: dict | None = None, ref
         additions.append((str(conf.get("tally_field") or "source"), tag))
     query += [(k, v) for k, v in additions if k not in existing]
     return urlunparse(parts._replace(query=urlencode(query, quote_via=quote)))
+
+
+def click_url(final_url: str, tag: str, kind: str, ref: str, settings: dict | None = None) -> str:
+    """Send the button through your click counter (if you set tracking.redirect_base), so each click is counted per message."""
+    conf = tracking_settings(settings or {})
+    base = str(conf.get("redirect_base") or "").strip().rstrip("/")
+    if not conf.get("enabled", True) or not base or not final_url or not tag:
+        return final_url
+    if not base.startswith("https://"):
+        return final_url
+    query = urlencode({"t": tag, "k": kind, "r": ref, "u": final_url}, quote_via=quote)
+    return f"{base}/go?{query}"

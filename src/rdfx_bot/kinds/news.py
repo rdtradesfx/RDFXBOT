@@ -102,8 +102,9 @@ def build_news(ctx: Context) -> Message | None:
                 if h.why and why_tpl.strip():
                     entry += "\n" + render(why_tpl, why=esc(h.why))
                 lines.append(entry)
-        else:
-            lines.append(render(line_tpl, label=label, text=str(markets[key]["none"])))
+        # No headline for a market: it is left out completely (no "nothing major" filler).
+    if not lines:
+        return None  # nothing relevant today: better to send nothing than a weak post
     return Message(text=render(str(tpl.get("body") or DEFAULT_BODY), sections="\n\n".join(lines)), kind="news")
 
 

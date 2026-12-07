@@ -5,10 +5,11 @@ from __future__ import annotations
 import logging
 
 from ..context import Context
+from ..compliance import banned_phrases, find_banned, risk_warning
 from ..models import Button, Message
 from ..rotation import pick
 from ..textutil import render
-from ..tracking import ref_code, track_url
+from ..tracking import click_url, ref_code, track_url
 
 log = logging.getLogger(__name__)
 
@@ -33,6 +34,10 @@ def eligible_messages(pool: dict, ctx: Context) -> list[tuple[dict, list[Button]
     for entry in pool.get("messages") or []:
         if not isinstance(entry, dict) or not entry.get("id") or not entry.get("text"):
             continue
+        hit = find_banned(str(entry["text"]), banned_phrases(ctx.cfg.messages))
+        if hit:
+            log.warning("Message '%s' skipped: it contains '%s', which is not allowed in promotions.", entry["id"], hit)
+            continue
         buttons = resolve_buttons(entry.get("buttons", default_buttons), ctx)
         if buttons is not None:
             out.append((entry, buttons))
@@ -44,7 +49,7 @@ def _tagged(buttons: list[Button], tag: str, kind: str, ctx: Context) -> list[Bu
     medium = "funnel" if kind.startswith("funnel") else kind
     prefix = {"funnel_vip": "V", "funnel_mentorship": "M", "social": "S"}.get(kind, "X")
     ref = ref_code(prefix, tag)
-    return [Button(b.label, track_url(b.url, tag, medium, ctx.cfg.settings, ref)) for b in buttons]
+    return [Button(b.label, click_url(track_url(b.url, tag, medium, ctx.cfg.settings, ref), tag, kind, ref, ctx.cfg.settings)) for b in buttons]
 
 
 def pick_from_pool(pool: dict, rotation_key: str, kind: str, ctx: Context) -> Message | None:
@@ -55,4 +60,8 @@ def pick_from_pool(pool: dict, rotation_key: str, kind: str, ctx: Context) -> Me
     by_id = {entry["id"]: (entry, buttons) for entry, buttons in options}
     chosen_id = pick(list(by_id), ctx.state.last_rotation(rotation_key), ctx.rng)
     entry, buttons = by_id[chosen_id]
-    return Message(text=render(str(entry["text"])), buttons=_tagged(buttons, chosen_id, kind, ctx), kind=kind, rotation=(rotation_key, chosen_id))
+    text = str(entry["text"]).rstrip()
+    risk = risk_warning(ctx.cfg.messages, kind, pool) if kind.startswith("funnel") else ""
+    if risk:
+        text = f"{text}\n\n{risk}"  # every VIP and mentorship post carries the risk warning
+    return Message(text=render(text), buttons=_tagged(buttons, chosen_id, kind, ctx), kind=kind, rotation=(rotation_key, chosen_id))

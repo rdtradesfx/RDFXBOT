@@ -157,16 +157,18 @@ def test_war_headlines_show_under_gold_and_usd(make_ctx):
 
 def test_every_market_always_has_a_line_and_headlines_are_bold(make_ctx):
     text = news(make_ctx, [HEADLINES[0]], events=[])
-    for flag in ("🇺🇸", "🥇", "🇪🇺", "🇬🇧", "🇦🇺"):
-        assert f"• {flag}" in text
+    assert "• 🥇" in text or "• <b>🥇" in text
+    for flag in ("🇪🇺", "🇬🇧", "🇦🇺"):
+        assert flag not in text  # no headline = market left out
     assert "<b>Gold edges higher as safe-haven demand returns (FXStreet)</b>" in text or "<b>Gold edges higher" in text
-    assert "Latest developments affecting the dollar: nothing major so far, stay patient." in section(text, "🇺🇸")
+    assert "nothing major" not in text
     assert "{sections}" not in text and validate_html(text) == []
 
 
-def test_no_headlines_at_all_says_nothing_major_for_each_market(make_ctx):
-    text = news(make_ctx, [], events=[])
-    assert text.count("nothing major so far, stay patient") == 5 and validate_html(text) == []
+def test_no_headlines_at_all_sends_nothing(make_ctx):
+    feeds = {"fxstreet": rss_xml([])}
+    ctx = make_ctx(NOW, news_fetcher=fetch_by_name(feeds), calendar_fetcher=calendar_fetch([]), dry_run=True)
+    assert KINDS["news"](ctx) is None
 
 
 def test_news_still_works_when_the_calendar_is_down(make_ctx):

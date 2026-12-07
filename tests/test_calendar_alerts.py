@@ -305,28 +305,3 @@ WEEK = [
 ]
 
 
-def test_week_ahead_lists_the_red_events_for_monday_to_friday(cfg, make_ctx):
-    from rdfx_bot.kinds.outlook import build_weekly_outlook
-
-    sunday = uk(2026, 11, 29, 18, 0)
-    text = build_weekly_outlook(make_ctx(sunday, calendar_fetcher=calendar_fetch(WEEK))).text
-    assert text.startswith("<b>📆 RDFX | WEEK AHEAD</b>\n<b>Key events to plan for (UK time)</b>")
-    assert "<b>Monday 30 Nov</b>\n🔴 06:29 🇪🇺 <b>German Prelim CPI m/m</b>" in text
-    assert "<b>Friday 4 Dec</b>\n🔴 13:30 🇺🇸 <b>Non-Farm Employment Change</b>" in text
-    assert "Lagarde" not in text and "ISM" not in text and "Old event" not in text  # orange and past events are left out
-    assert text.index("Monday") < text.index("Friday") and validate_html(text) == []
-
-
-def test_week_ahead_can_include_orange_events(cfg, make_ctx):
-    from rdfx_bot.kinds.outlook import build_weekly_outlook
-
-    cfg.messages["templates"]["weekly_outlook"]["impacts"] = ["High", "Medium"]
-    text = build_weekly_outlook(make_ctx(uk(2026, 11, 29, 18, 0), calendar_fetcher=calendar_fetch(WEEK))).text
-    assert "🟠 14:30 🇪🇺 <b>ECB President Lagarde Speaks</b>" in text and "ISM Manufacturing PMI" in text
-
-
-def test_week_ahead_waits_when_next_week_is_not_published_yet(cfg, make_ctx):
-    from rdfx_bot.kinds.outlook import build_weekly_outlook
-
-    with pytest.raises(RetryLater):
-        build_weekly_outlook(make_ctx(uk(2026, 11, 29, 18, 0), calendar_fetcher=calendar_fetch([WEEK[4]])))

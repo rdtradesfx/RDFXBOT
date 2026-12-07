@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from .compliance import banned_phrases, find_banned
 from .config import Config
 from .kinds import KINDS
 from .scheduler import DAYS, parse_hhmm
@@ -84,6 +85,9 @@ def _check_pool(label: str, pool: dict, cfg: Config) -> list[str]:
             problems.append(f"{label}: duplicate id '{mid}'")
         ids.add(mid)
         problems += _html_problems(f"{label} '{mid}'", entry["text"])
+        hit = find_banned(str(entry["text"]), banned_phrases(cfg.messages))
+        if hit:
+            problems.append(f"{label} '{mid}': contains '{hit}', which is not allowed in promotions (no guarantees, no easy-money claims)")
         for button in entry.get("buttons", pool.get("buttons")) or []:
             if button.get("link") not in cfg.links:
                 problems.append(f"{label} '{mid}': button link '{button.get('link')}' is not in links.yaml")

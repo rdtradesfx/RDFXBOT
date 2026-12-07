@@ -61,7 +61,7 @@ def test_funnel_days(cfg):
 
 def test_weekend_schedule(cfg):
     assert "weekend_vip" in ids(cfg, uk(2026, 11, 28, 10, 30))        # Saturday
-    assert "week_ahead" in ids(cfg, uk(2026, 11, 29, 18, 0))          # Sunday
+    assert "week_ahead" not in ids(cfg, uk(2026, 11, 29, 18, 0))      # the week-ahead post has been removed
     assert "weekend_mentorship" in ids(cfg, uk(2026, 11, 29, 19, 0))  # Sunday
     assert "weekend_vip" not in ids(cfg, uk(2026, 11, 29, 10, 30))
     # the weekday messages never go out on a weekend
@@ -86,7 +86,7 @@ def test_selling_posts_stay_under_25_percent(cfg):
         assert sum(k.startswith("funnel") for k in kinds) <= 1
         selling += sum(k.startswith("funnel") or k == "social" for k in kinds)
         fixed += sum(not (k.startswith("funnel") or k == "social") for k in kinds)
-    assert selling == 8 and fixed == 26
+    assert selling == 8 and fixed == 25
     assert selling / (selling + fixed) < 0.25
 
 

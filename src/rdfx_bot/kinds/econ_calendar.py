@@ -35,8 +35,17 @@ def figure(ctx: Context, value: str) -> str:
     return esc(value) if value else esc(empty)
 
 
+def display_title(ctx: Context, title: str) -> str:
+    """Friendlier names, e.g. Non-Farm Employment Change -> NFP (Non-Farm Payrolls). Set in calendar.display_names."""
+    names = (ctx.cfg.sources.get("calendar") or {}).get("display_names") or {}
+    for old, new in names.items():
+        if str(old).strip().lower() == title.strip().lower():
+            return str(new)
+    return title
+
+
 def event_values(ctx: Context, event: Event, bold_big_movers: bool = True) -> dict:
-    title = esc(event.title)
+    title = esc(display_title(ctx, event.title))
     if bold_big_movers and is_big_mover(ctx, event.title):
         title = f"<b>{title}</b>"
     return {

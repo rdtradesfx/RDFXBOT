@@ -28,6 +28,11 @@ calendar:
     High: "🔴"
     Medium: "🟠"
 
+  # Friendlier names shown instead of the feed's title (exact match, not case sensitive).
+  display_names:
+    "Non-Farm Employment Change": "NFP (Non-Farm Payrolls)"
+    "Average Hourly Earnings m/m": "Average Hourly Earnings m/m"
+
   # Event titles containing these words are shown in bold in the calendar message.
   # (Speeches such as "FOMC Member X Speaks" are deliberately not bold.)
   highlight_keywords:
