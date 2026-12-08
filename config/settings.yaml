@@ -45,7 +45,7 @@ failure_notices: true
 #   VIP (t.me chat link): the chat opens with the text below pre-typed, ending with the tag.
 #   Websites with analytics: utm_source / utm_medium / utm_campaign are added.
 tracking:
-  redirect_base: "https://rdfx-clicks.rdtradesfx.workers.dev/"   # paste your click-counter worker address here (https://rdfx-clicks.rdtradesfx.workers.dev/), see tools/click-counter-worker.js
+  redirect_base: ""   # paste your click-counter worker address here (https://rdfx-clicks.rdtradesfx.workers.dev/), see tools/click-counter-worker.js
   enabled: true
   utm_source: telegram
   tally_field: source
