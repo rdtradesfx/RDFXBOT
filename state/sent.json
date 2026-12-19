@@ -47,7 +47,7 @@
   "notices": {},
   "rotation": {
     "funnel_mentorship": "mentorship-confidence",
-    "funnel_vip": "vip-trading-alone",
+    "funnel_vip": "vip-take-it-seriously",
     "social": "instagram-new-content"
   },
   "sent": {
@@ -116,7 +116,7 @@
     "week_ahead@2026-12-06T18:00": "2026-12-06T18:01:38+00:00",
     "weekend_mentorship@2026-12-06T19:00": "2026-12-06T19:00:32+00:00",
     "weekend_mentorship@2026-12-13T19:00": "2026-12-13T19:01:32+00:00",
-    "weekend_vip@2026-12-05T10:30": "2026-12-05T10:31:43+00:00",
-    "weekend_vip@2026-12-12T10:30": "2026-12-12T10:32:09+00:00"
+    "weekend_vip@2026-12-12T10:30": "2026-12-12T10:32:09+00:00",
+    "weekend_vip@2026-12-19T10:30": "2026-12-19T10:32:40+00:00"
   }
 }
