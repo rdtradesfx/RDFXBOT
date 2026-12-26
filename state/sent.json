@@ -35,7 +35,7 @@
   "notices": {},
   "rotation": {
     "funnel_mentorship": "mentorship-clear-plan",
-    "funnel_vip": "vip-how-to-access",
+    "funnel_vip": "vip-sidelines",
     "social": "all-platforms"
   },
   "sent": {
@@ -98,6 +98,7 @@
     "weekend_mentorship@2026-12-13T19:00": "2026-12-13T19:01:32+00:00",
     "weekend_mentorship@2026-12-20T19:00": "2026-12-20T19:00:42+00:00",
     "weekend_vip@2026-12-12T10:30": "2026-12-12T10:32:09+00:00",
-    "weekend_vip@2026-12-19T10:30": "2026-12-19T10:32:40+00:00"
+    "weekend_vip@2026-12-19T10:30": "2026-12-19T10:32:40+00:00",
+    "weekend_vip@2026-12-26T10:30": "2026-12-26T10:31:26+00:00"
   }
 }
