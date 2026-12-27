@@ -2,38 +2,14 @@
  "events": [
   {
    "currency": "USD",
-   "datetime": "2026-12-22T15:00:00+00:00",
-   "forecast": "101.6",
-   "impact": "Medium",
-   "previous": "103.3",
-   "title": "CB Consumer Confidence"
-  },
-  {
-   "currency": "USD",
-   "datetime": "2026-12-23T13:30:00+00:00",
-   "forecast": "0.2%",
+   "datetime": "2026-12-30T19:00:00+00:00",
+   "forecast": "",
    "impact": "High",
-   "previous": "0.3%",
-   "title": "Core PCE Price Index m/m"
-  },
-  {
-   "currency": "USD",
-   "datetime": "2026-12-23T13:30:00+00:00",
-   "forecast": "4.3%",
-   "impact": "High",
-   "previous": "4.3%",
-   "title": "Final GDP q/q"
-  },
-  {
-   "currency": "USD",
-   "datetime": "2026-12-23T13:30:00+00:00",
-   "forecast": "1.9%",
-   "impact": "Medium",
-   "previous": "1.9%",
-   "title": "Final GDP Price Index q/q"
+   "previous": "",
+   "title": "FOMC Meeting Minutes"
   }
  ],
- "fetched_at": "2026-12-27T05:26:47+00:00",
- "last_attempt": "2026-12-27T05:26:47+00:00",
+ "fetched_at": "2026-12-27T06:27:46+00:00",
+ "last_attempt": "2026-12-27T06:27:46+00:00",
  "last_ok": true
 }
